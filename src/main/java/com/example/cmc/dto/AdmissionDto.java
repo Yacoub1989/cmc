@@ -1,17 +1,20 @@
 package com.example.cmc.dto;
 
-import com.example.cmc.model.StatutAdmission;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class AdmissionDto {
-    public Long id;
-    public Long patientId;
-    public String patientNom;   // optionnel pour affichage
-    public String patientPrenom;
-    public LocalDateTime dateAdmission;
-    public String service;
-    public String motifAdmission;
-    public StatutAdmission statut;
+    private Long id;
+    private Long patientId;
+    private String motif;
+    private LocalDateTime dateEntree;
+    private String histoireMaladie;
 }
+
 

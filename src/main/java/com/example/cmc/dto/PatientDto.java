@@ -1,17 +1,24 @@
 package com.example.cmc.dto;
 
-import com.example.cmc.model.Sexe;
-import com.example.cmc.model.TypeIdentite;
+
+import com.example.cmc.model.Patient.IdentiteType;
+import lombok.*;
 
 import java.time.LocalDate;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class PatientDto {
-    public Long id;
-    public String nni;
-    public String codePatient;
-    public String nom;
-    public String prenom;
-    public LocalDate dateNaissance;
-    public Sexe sexe;
-    public String telephone;
+    private Long id;
+    private String nni;
+    private IdentiteType typeIdentite;
+    private String codePatient;
+    private String nom;
+    private String prenom;
+    private LocalDate dateNaissance;
+    private String telephone;
 }
+

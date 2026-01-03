@@ -29,16 +29,16 @@ public class PatientService {
 
     @Transactional
     public PatientDto create(PatientDto dto) {
-        if (dto.nni == null || dto.nni.isBlank()) throw new RuntimeException("NNI required");
-        if (repo.findByNni(dto.nni).isPresent()) throw new RuntimeException("NNI already exists");
+        if (dto.getNni() == null || dto.getNni().isBlank()) throw new RuntimeException("NNI required");
+        if (repo.findByNni(dto.getNni().trim()).isPresent()) throw new RuntimeException("NNI already exists");
 
         Patient p = new Patient();
-        p.setNni(dto.nni.trim());
-        p.setTypeIdentite(dto.typeIdentite);
-        p.setNom(dto.nom);
-        p.setPrenom(dto.prenom);
-        p.setDateNaissance(dto.dateNaissance);
-        p.setTelephone(dto.telephone);
+        p.setNni(dto.getNni().trim());
+        p.setTypeIdentite(dto.getTypeIdentite());
+        p.setNom(dto.getNom());
+        p.setPrenom(dto.getPrenom());
+        p.setDateNaissance(dto.getDateNaissance());
+        p.setTelephone(dto.getTelephone());
 
         p.setCodePatient(generateCodePatient());
 
@@ -49,29 +49,26 @@ public class PatientService {
     public PatientDto update(Long id, PatientDto dto) {
         Patient p = repo.findById(id).orElseThrow(() -> new RuntimeException("Patient not found"));
 
-        // NNI change optionnel (si tu veux bloquer, supprime cette partie)
-        if (dto.nni != null && !dto.nni.isBlank() && !dto.nni.equals(p.getNni())) {
-            if (repo.findByNni(dto.nni).isPresent()) throw new RuntimeException("NNI already exists");
-            p.setNni(dto.nni.trim());
+        if (dto.getNni() != null && !dto.getNni().isBlank() && !dto.getNni().equals(p.getNni())) {
+            if (repo.findByNni(dto.getNni().trim()).isPresent()) throw new RuntimeException("NNI already exists");
+            p.setNni(dto.getNni().trim());
         }
 
-        if (dto.typeIdentite != null) p.setTypeIdentite(dto.typeIdentite);
-        if (dto.nom != null) p.setNom(dto.nom);
-        if (dto.prenom != null) p.setPrenom(dto.prenom);
-        p.setDateNaissance(dto.dateNaissance);
-        p.setTelephone(dto.telephone);
+        if (dto.getTypeIdentite() != null) p.setTypeIdentite(dto.getTypeIdentite());
+        if (dto.getNom() != null) p.setNom(dto.getNom());
+        if (dto.getPrenom() != null) p.setPrenom(dto.getPrenom());
+        p.setDateNaissance(dto.getDateNaissance());
+        p.setTelephone(dto.getTelephone());
 
         return toDto(p);
     }
 
     private String generateCodePatient() {
-        // Simple: CMC-2026-XXXXXX
         String year = String.valueOf(Year.now().getValue());
         for (int i = 1; i <= 50; i++) {
-            String code = "CMC-" + year + "-" + String.format("%06d", (int)(Math.random()*999999));
+            String code = "CMC-" + year + "-" + String.format("%06d", (int) (Math.random() * 999999));
             if (!repo.existsByCodePatient(code)) return code;
         }
-        // fallback
         return "CMC-" + year + "-" + System.currentTimeMillis();
     }
 
@@ -88,4 +85,3 @@ public class PatientService {
                 .build();
     }
 }
-

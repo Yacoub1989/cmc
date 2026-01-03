@@ -6,5 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface AdmissionRepository extends JpaRepository<Admission, Long> {
-    List<Admission> findByPatientIdOrderByDateAdmissionDesc(Long patientId);
+   // List<Admission> findByPatientIdOrderByDateAdmissionDesc(Long patientId);
+    List<Admission> findByPatientIdOrderByDateEntreeDesc(Long patientId);
+
 }

@@ -1,8 +1,6 @@
 package com.example.cmc.service;
 
 
-package com.cmc.api.service;
-
 import com.example.cmc.model.*;
 import com.example.cmc.dto.*;
 import com.example.cmc.repository.AdmissionRepository;
@@ -12,12 +10,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.cmc.dto.AdmissionDto;
+
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class AdmissionService {
-
 
     @Autowired
     private  AdmissionRepository admRepo;
@@ -29,38 +28,45 @@ public class AdmissionService {
     }
 
     public AdmissionDto get(Long id) {
-        return admRepo.findById(id).map(this::toDto)
+        return admRepo.findById(id)
+                .map(this::toDto)
                 .orElseThrow(() -> new RuntimeException("Admission not found"));
     }
 
     @Transactional
     public AdmissionDto create(AdmissionDto dto) {
-        if (dto.patientId == null) throw new RuntimeException("patientId required");
-        Patient p = patientRepo.findById(dto.patientId)
+        if (dto.getPatientId() == null) {
+            throw new RuntimeException("patientId required");
+        }
+
+        Patient p = patientRepo.findById(dto.getPatientId())
                 .orElseThrow(() -> new RuntimeException("Patient not found"));
 
         Admission a = new Admission();
         a.setPatient(p);
-        a.setMotif(dto.motif);
-        a.setDateEntree(dto.dateEntree);
-        a.setHistoireMaladie(dto.histoireMaladie);
+        a.setMotif(dto.getMotif());
+        a.setDateEntree(dto.getDateEntree());
+        a.setHistoireMaladie(dto.getHistoireMaladie());
 
         return toDto(admRepo.save(a));
     }
 
     @Transactional
     public AdmissionDto update(Long id, AdmissionDto dto) {
-        Admission a = admRepo.findById(id).orElseThrow(() -> new RuntimeException("Admission not found"));
+        Admission a = admRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Admission not found"));
 
-        if (dto.patientId != null && (a.getPatient() == null || !dto.patientId.equals(a.getPatient().getId()))) {
-            Patient p = patientRepo.findById(dto.patientId)
+        if (dto.getPatientId() != null &&
+                (a.getPatient() == null || !dto.getPatientId().equals(a.getPatient().getId()))) {
+
+            Patient p = patientRepo.findById(dto.getPatientId())
                     .orElseThrow(() -> new RuntimeException("Patient not found"));
             a.setPatient(p);
         }
 
-        if (dto.motif != null) a.setMotif(dto.motif);
-        a.setDateEntree(dto.dateEntree);
-        a.setHistoireMaladie(dto.histoireMaladie);
+        if (dto.getMotif() != null) a.setMotif(dto.getMotif());
+        a.setDateEntree(dto.getDateEntree());
+        a.setHistoireMaladie(dto.getHistoireMaladie());
 
         return toDto(a);
     }
