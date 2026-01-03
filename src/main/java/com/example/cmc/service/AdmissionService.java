@@ -1,10 +1,13 @@
 package com.example.cmc.service;
 
 
-import com.example.cmc.model.Admission;
-import com.example.cmc.model.Patient;
+package com.cmc.api.service;
+
+import com.example.cmc.model.*;
+import com.example.cmc.dto.*;
 import com.example.cmc.repository.AdmissionRepository;
 import com.example.cmc.repository.PatientRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,40 +15,63 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class AdmissionService {
 
+
     @Autowired
-    private AdmissionRepository admissionRepo;
+    private  AdmissionRepository admRepo;
     @Autowired
-    private PatientRepository patientRepo;
+    private  PatientRepository patientRepo;
 
-
-    public List<Admission> list() { return admissionRepo.findAll(); }
-
-    public List<Admission> listByPatient(Long patientId) {
-        return admissionRepo.findByPatientIdOrderByDateAdmissionDesc(patientId);
+    public List<AdmissionDto> list() {
+        return admRepo.findAll().stream().map(this::toDto).toList();
     }
 
-    public Admission get(Long id) {
-        return admissionRepo.findById(id).orElseThrow(() -> new RuntimeException("Admission not found"));
+    public AdmissionDto get(Long id) {
+        return admRepo.findById(id).map(this::toDto)
+                .orElseThrow(() -> new RuntimeException("Admission not found"));
     }
 
     @Transactional
-    public Admission create(Long patientId, Admission a) {
-        Patient p = patientRepo.findById(patientId).orElseThrow(() -> new RuntimeException("Patient not found"));
+    public AdmissionDto create(AdmissionDto dto) {
+        if (dto.patientId == null) throw new RuntimeException("patientId required");
+        Patient p = patientRepo.findById(dto.patientId)
+                .orElseThrow(() -> new RuntimeException("Patient not found"));
+
+        Admission a = new Admission();
         a.setPatient(p);
-        return admissionRepo.save(a);
+        a.setMotif(dto.motif);
+        a.setDateEntree(dto.dateEntree);
+        a.setHistoireMaladie(dto.histoireMaladie);
+
+        return toDto(admRepo.save(a));
     }
 
     @Transactional
-    public Admission update(Long id, Admission changes) {
-        Admission a = get(id);
-        a.setDateAdmission(changes.getDateAdmission());
-        a.setService(changes.getService());
-        a.setMotifAdmission(changes.getMotifAdmission());
-        a.setStatut(changes.getStatut());
-        return a;
+    public AdmissionDto update(Long id, AdmissionDto dto) {
+        Admission a = admRepo.findById(id).orElseThrow(() -> new RuntimeException("Admission not found"));
+
+        if (dto.patientId != null && (a.getPatient() == null || !dto.patientId.equals(a.getPatient().getId()))) {
+            Patient p = patientRepo.findById(dto.patientId)
+                    .orElseThrow(() -> new RuntimeException("Patient not found"));
+            a.setPatient(p);
+        }
+
+        if (dto.motif != null) a.setMotif(dto.motif);
+        a.setDateEntree(dto.dateEntree);
+        a.setHistoireMaladie(dto.histoireMaladie);
+
+        return toDto(a);
     }
 
-    public void delete(Long id) { admissionRepo.deleteById(id); }
+    private AdmissionDto toDto(Admission a) {
+        return AdmissionDto.builder()
+                .id(a.getId())
+                .patientId(a.getPatient() != null ? a.getPatient().getId() : null)
+                .motif(a.getMotif())
+                .dateEntree(a.getDateEntree())
+                .histoireMaladie(a.getHistoireMaladie())
+                .build();
+    }
 }

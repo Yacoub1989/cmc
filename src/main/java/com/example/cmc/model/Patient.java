@@ -1,51 +1,41 @@
 package com.example.cmc.model;
 
 import jakarta.persistence.*;
-
-//import javax.persistence.*;
-import java.time.Instant;
-import java.time.LocalDate;
-
 import lombok.*;
 
+import java.time.LocalDate;
 
 @Entity
-@Table(name = "patient")
-@AllArgsConstructor
-@NoArgsConstructor
-@Getter
-@Setter
-@Builder
+@Table(name = "patient", indexes = {
+        @Index(name = "idx_patient_nni", columnList = "nni", unique = true),
+        @Index(name = "idx_patient_code", columnList = "codePatient", unique = true)
+})
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class Patient {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, length = 20, unique = true)
     private String nni;
 
-    @Column(name = "code_patient", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 15)
+    private IdentiteType typeIdentite;
+
+    @Column(nullable = false, length = 30, unique = true)
     private String codePatient;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "type_identite", nullable = false)
-    private TypeIdentite typeIdentite;
-
+    @Column(nullable = false, length = 80)
     private String nom;
+
+    @Column(nullable = false, length = 80)
     private String prenom;
 
-    @Column(name = "date_naissance")
     private LocalDate dateNaissance;
 
-    @Enumerated(EnumType.STRING)
-    private Sexe sexe;
-
+    @Column(length = 30)
     private String telephone;
 
-    @Column(name = "created_at", insertable = false, updatable = false)
-    private Instant createdAt;
-
-    // getters/setters
-    // ...
+    public enum IdentiteType { CIVILE, MILITAIRE }
 }

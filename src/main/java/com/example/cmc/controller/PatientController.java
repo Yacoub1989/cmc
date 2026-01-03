@@ -1,37 +1,44 @@
 package com.example.cmc.controller;
 
 import com.example.cmc.dto.PatientDto;
-import com.example.cmc.model.Patient;
-import com.example.cmc.service.PatientService;
+import com.example.cmc.service.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/patients")
-@CrossOrigin(origins = "http://localhost:4200")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class PatientController {
 
     @Autowired
-    PatientService patientService;
+    private  PatientService service;
 
     @GetMapping
-    public List<Patient> list() { return patientService.list(); }
+    public List<PatientDto> list() { return service.list(); }
 
     @GetMapping("/{id}")
-    public Patient get(@PathVariable Long id) { return patientService.get(id); }
-
-    @GetMapping("/by-nni/{nni}")
-    public Patient getByNni(@PathVariable String nni) { return patientService.getByNni(nni); }
+    public PatientDto get(@PathVariable Long id) { return service.get(id); }
 
     @PostMapping
-    public Patient create(@RequestBody Patient p) { return patientService.create(p); }
+    public PatientDto create(@RequestBody PatientDto dto) { return service.create(dto); }
 
     @PutMapping("/{id}")
-    public Patient update(@PathVariable Long id, @RequestBody Patient p) { return patientService.update(id, p); }
+    public PatientDto update(@PathVariable Long id, @RequestBody PatientDto dto) { return service.update(id, dto); }
 
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) { patientService.delete(id); }
+    // Optionnel pour Angular (bouton vérifier NNI)
+    @GetMapping("/verify-nni")
+    public Map<String, Object> verifyNni(@RequestParam String nni) {
+        // TODO: appeler API ANRPTS ici
+        return Map.of("ok", true, "message", "NNI reçu: " + nni);
+    }
 }
+
+
+
+
 
