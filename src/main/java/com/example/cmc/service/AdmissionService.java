@@ -19,16 +19,16 @@ import java.util.List;
 public class AdmissionService {
 
     @Autowired
-    private  AdmissionRepository admRepo;
+    private  AdmissionRepository admissionRepository;
     @Autowired
-    private  PatientRepository patientRepo;
+    private  PatientRepository patientRepository;
 
     public List<AdmissionDto> list() {
-        return admRepo.findAll().stream().map(this::toDto).toList();
+        return admissionRepository.findAll().stream().map(this::toDto).toList();
     }
 
     public AdmissionDto get(Long id) {
-        return admRepo.findById(id)
+        return admissionRepository.findById(id)
                 .map(this::toDto)
                 .orElseThrow(() -> new RuntimeException("Admission not found"));
     }
@@ -39,7 +39,7 @@ public class AdmissionService {
             throw new RuntimeException("patientId required");
         }
 
-        Patient p = patientRepo.findById(dto.getPatientId())
+        Patient p = patientRepository.findById(dto.getPatientId())
                 .orElseThrow(() -> new RuntimeException("Patient not found"));
 
         Admission a = new Admission();
@@ -48,18 +48,18 @@ public class AdmissionService {
         a.setDateEntree(dto.getDateEntree());
         a.setHistoireMaladie(dto.getHistoireMaladie());
 
-        return toDto(admRepo.save(a));
+        return toDto(admissionRepository.save(a));
     }
 
     @Transactional
     public AdmissionDto update(Long id, AdmissionDto dto) {
-        Admission a = admRepo.findById(id)
+        Admission a = admissionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Admission not found"));
 
         if (dto.getPatientId() != null &&
                 (a.getPatient() == null || !dto.getPatientId().equals(a.getPatient().getId()))) {
 
-            Patient p = patientRepo.findById(dto.getPatientId())
+            Patient p = patientRepository.findById(dto.getPatientId())
                     .orElseThrow(() -> new RuntimeException("Patient not found"));
             a.setPatient(p);
         }
