@@ -27,4 +27,7 @@ public class Admission {
 
     @Column(columnDefinition = "TEXT")
     private String histoireMaladie;
+
+    @Column(columnDefinition = "TEXT")
+    private String lit;
 }

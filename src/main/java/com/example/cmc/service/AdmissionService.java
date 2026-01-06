@@ -45,6 +45,7 @@ public class AdmissionService {
         Admission a = new Admission();
         a.setPatient(p);
         a.setMotif(dto.getMotif());
+        a.setLit(dto.getLit());
         a.setDateEntree(dto.getDateEntree());
         a.setHistoireMaladie(dto.getHistoireMaladie());
 
@@ -78,6 +79,8 @@ public class AdmissionService {
                 .motif(a.getMotif())
                 .dateEntree(a.getDateEntree())
                 .histoireMaladie(a.getHistoireMaladie())
+                .patientNom(a.getPatient() != null ? a.getPatient().getPrenom()+" "+a.getPatient().getNom() : null)
+                .lit(a.getLit())
                 .build();
     }
 }

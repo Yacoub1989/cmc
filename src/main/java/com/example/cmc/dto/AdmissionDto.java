@@ -15,6 +15,8 @@ public class AdmissionDto {
     private String motif;
     private LocalDateTime dateEntree;
     private String histoireMaladie;
+    private String patientNom;
+    private String lit;
 }
 
 
