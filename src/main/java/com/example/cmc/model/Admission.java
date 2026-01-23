@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "admission", indexes = {
@@ -30,4 +31,22 @@ public class Admission {
 
     @Column(columnDefinition = "TEXT")
     private String lit;
+
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "admission_facteurs_risque",
+            joinColumns = @JoinColumn(name = "admission_id")
+    )
+    @Column(name = "facteur")
+    private List<String> facteursRisque;
+    private String ta;
+    private String fc;
+    private String fr;
+    private String spo2;
+    private String cardiovasculaire;
+    private String examengeneral;
+    private String cardiogramme;
+    private String conclusion;
+    private String decision;
 }

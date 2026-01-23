@@ -38,6 +38,8 @@ public class AdmissionService {
         if (dto.getPatientId() == null) {
             throw new RuntimeException("patientId required");
         }
+        System.out.println("voir bodyy1......  "+dto.getMotif());
+        System.out.println("voir bodyy2......  "+dto.getDecision());
 
         Patient p = patientRepository.findById(dto.getPatientId())
                 .orElseThrow(() -> new RuntimeException("Patient not found"));
@@ -48,6 +50,19 @@ public class AdmissionService {
         a.setLit(dto.getLit());
         a.setDateEntree(dto.getDateEntree());
         a.setHistoireMaladie(dto.getHistoireMaladie());
+        a.setTa(dto.getTa());
+        a.setFc(dto.getFc());
+        a.setFr(dto.getFr());
+        a.setSpo2(dto.getSpo2());
+        if (dto.getFacteursRisque() != null) {
+            a.getFacteursRisque().addAll(dto.getFacteursRisque());
+        }
+    //    a.setFacteursRisque(dto.getFacteursRisque());
+        a.setCardiovasculaire(dto.getCardiovasculaire());
+        a.setExamengeneral(dto.getExamengeneral());
+        a.setCardiogramme(dto.getCardiogramme());
+        a.setConclusion(dto.getConclusion());
+        a.setDecision(dto.getDecision());
 
         return toDto(admissionRepository.save(a));
     }
@@ -65,9 +80,19 @@ public class AdmissionService {
             a.setPatient(p);
         }
 
-        if (dto.getMotif() != null) a.setMotif(dto.getMotif());
+        if (dto.getMotif() != null) {a.setMotif(dto.getMotif());}
         a.setDateEntree(dto.getDateEntree());
         a.setHistoireMaladie(dto.getHistoireMaladie());
+        a.setTa(dto.getTa());
+        a.setFc(dto.getFc());
+        a.setFr(dto.getFr());
+        a.setSpo2(dto.getSpo2());
+        a.setFacteursRisque(dto.getFacteursRisque());
+        a.setCardiovasculaire(dto.getCardiovasculaire());
+        a.setExamengeneral(dto.getExamengeneral());
+        a.setCardiogramme(dto.getCardiogramme());
+        a.setConclusion(dto.getConclusion());
+        a.setDecision(dto.getDecision());
 
         return toDto(a);
     }
@@ -81,6 +106,16 @@ public class AdmissionService {
                 .histoireMaladie(a.getHistoireMaladie())
                 .patientNom(a.getPatient() != null ? a.getPatient().getPrenom()+" "+a.getPatient().getNom() : null)
                 .lit(a.getLit())
+                .spo2(a.getSpo2())
+                .ta(a.getTa())
+                .fc(a.getFc())
+                .fr(a.getFr())
+                .facteursRisque(a.getFacteursRisque())
+                .cardiovasculaire(a.getCardiovasculaire())
+                .examengeneral(a.getExamengeneral())
+                .cardiogramme(a.getCardiogramme())
+                .conclusion(a.getConclusion())
+                .decision(a.getDecision())
                 .build();
     }
 }
