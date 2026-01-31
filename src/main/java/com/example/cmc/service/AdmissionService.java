@@ -118,4 +118,13 @@ public class AdmissionService {
                 .decision(a.getDecision())
                 .build();
     }
+
+    public void createLabo(Long id) {
+        Admission a = admissionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Admission not found"));
+
+        a.setLabRequested(true);
+        a.setLabStatus("PENDING");
+        admissionRepository.save(a);
+    }
 }

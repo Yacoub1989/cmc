@@ -49,4 +49,9 @@ public class Admission {
     private String cardiogramme;
     private String conclusion;
     private String decision;
+
+    // dans Admission.java
+    private Boolean labRequested;  // demande labo oui/non
+    private String labStatus;  // PENDING | DONE
+
 }

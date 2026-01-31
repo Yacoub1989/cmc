@@ -9,4 +9,8 @@ public interface AdmissionRepository extends JpaRepository<Admission, Long> {
    // List<Admission> findByPatientIdOrderByDateAdmissionDesc(Long patientId);
     List<Admission> findByPatientIdOrderByDateEntreeDesc(Long patientId);
 
+
+    List<Admission> findByLabRequestedTrueAndLabStatus(String labStatus);
+
+
 }
