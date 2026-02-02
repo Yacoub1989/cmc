@@ -29,7 +29,7 @@ public class SecurityConfig {
         this.jwtAuthFilter = jwtAuthFilter;
     }
 
-    @Bean
+/*    @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
@@ -55,6 +55,36 @@ public class SecurityConfig {
 
         return http.build();
     }
+
+ */
+
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/media/**", "/mediaa/**", "/uploads/**").permitAll()
+                        .requestMatchers("/api/**").permitAll()
+                        .anyRequest().authenticated()
+                )
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+        http.exceptionHandling(ex -> ex
+                .accessDeniedHandler((req, res, e) ->
+                        res.sendError(403, "ACCESS_DENIED: " + e.getMessage())
+                )
+                .authenticationEntryPoint((req, res, e) ->
+                        res.sendError(401, "UNAUTHORIZED: " + e.getMessage())
+                )
+        );
+
+        return http.build();
+    }
+
+
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
