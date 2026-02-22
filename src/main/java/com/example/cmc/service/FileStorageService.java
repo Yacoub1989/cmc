@@ -32,6 +32,6 @@ public class FileStorageService {
         Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
 
         // on retourne une URL servie par /media/**
-        return "http://localhost:7777/media/explorations/" + filename;
+        return "http://Cmc7.eba-phvqmhxm.eu-north-1.elasticbeanstalk.com/media/explorations/" + filename;
     }
 }

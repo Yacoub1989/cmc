@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -39,7 +40,7 @@ public class Admission {
             joinColumns = @JoinColumn(name = "admission_id")
     )
     @Column(name = "facteur")
-    private List<String> facteursRisque;
+    private List<String> facteursRisque = new ArrayList<>();
     private String ta;
     private String fc;
     private String fr;

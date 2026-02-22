@@ -132,7 +132,7 @@ public class ExplorationService {
                     .status(req.getStatus() == null ? null : req.getStatus().name())
                     .createdAt(req.getCreatedAt())
                     .resultText(resOpt.map(r -> r.getResultText()).orElse(null))
-                    .videoUrl(resOpt.map(r -> "http://localhost:7777"+r.getVideoUrl()).orElse(null))
+                    .videoUrl(resOpt.map(r -> r.getVideoUrl()).orElse(null))
                     .build();
         }).toList();
     }
