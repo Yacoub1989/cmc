@@ -1,7 +1,8 @@
 package com.example.cmc.dto;
 
 
-import com.example.cmc.model.Patient.IdentiteType;
+import com.example.cmc.dto.IdentiteType;
+import com.example.cmc.dto.TypePatient;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -20,5 +21,6 @@ public class PatientDto {
     private String prenom;
     private LocalDate dateNaissance;
     private String telephone;
+    private TypePatient typePatient;
 }
 

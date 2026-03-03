@@ -1,5 +1,7 @@
 package com.example.cmc.model;
 
+import com.example.cmc.dto.IdentiteType;
+import com.example.cmc.dto.TypePatient;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,7 +22,7 @@ public class Patient {
     private String nni;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 15)
+    @Column(nullable = false)
     private IdentiteType typeIdentite;
 
     @Column(nullable = false, length = 30, unique = true)
@@ -37,5 +39,10 @@ public class Patient {
     @Column(length = 30)
     private String telephone;
 
-    public enum IdentiteType { CIVILE, MILITAIRE }
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TypePatient typePatient;
+
+
+
 }

@@ -2,14 +2,19 @@ package com.example.cmc.service;
 
 import com.example.cmc.model.*;
 import com.example.cmc.dto.*;
+import com.example.cmc.repository.AdmissionRepository;
 import com.example.cmc.repository.PatientRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -17,6 +22,8 @@ public class PatientService {
 
     @Autowired
     private  PatientRepository repo;
+    @Autowired
+    private AdmissionRepository admissionRepository;
 
     public List<PatientDto> list() {
         return repo.findAll().stream().map(this::toDto).toList();
@@ -41,8 +48,19 @@ public class PatientService {
         p.setTelephone(dto.getTelephone());
 
         p.setCodePatient(generateCodePatient());
+        p.setTypePatient(dto.getTypePatient());
 
-        return toDto(repo.save(p));
+        Patient pp = repo.save(p);
+
+        if(Objects.nonNull(dto.getTypePatient())&&(dto.getTypePatient()==TypePatient.EXTERNE)){
+            Admission a = new Admission();
+            Timestamp timestamp = new Timestamp(System.currentTimeMillis());
+            a.setPatient(p);
+            a.setMotif("PATIENT EXTERNE");
+            a.setDateEntree(LocalDateTime.now());
+            admissionRepository.save(a);
+        }
+        return toDto(pp);
     }
 
     @Transactional
@@ -82,6 +100,7 @@ public class PatientService {
                 .prenom(p.getPrenom())
                 .dateNaissance(p.getDateNaissance())
                 .telephone(p.getTelephone())
+                .typePatient(p.getTypePatient())
                 .build();
     }
 }

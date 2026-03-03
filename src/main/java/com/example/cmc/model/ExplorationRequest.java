@@ -42,6 +42,10 @@ public class ExplorationRequest {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private AppUser user;
+
     @PrePersist
     void onCreate() {
         createdAt = LocalDateTime.now();

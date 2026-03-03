@@ -4,8 +4,10 @@ import com.example.cmc.model.*;
 import com.example.cmc.dto.*;
 import com.example.cmc.repository.ExplorationRequestRepository;
 import com.example.cmc.repository.ExplorationResultRepository;
+import com.example.cmc.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,8 +26,13 @@ public class ExplorationService {
     @Autowired
     private  FileStorageService storage;
 
+    @Autowired
+    private UserRepository userRepository;
+
     // 1) Création demande (docteur)
     public ExplorationRequestDto createRequest(ExplorationRequestDto dto) {
+
+        AppUser user = getCurrentUser();
         ExplorationRequest req = ExplorationRequest.builder()
                 .admissionId(dto.getAdmissionId())
                 .patientNom(dto.getPatientNom())
@@ -33,6 +40,7 @@ public class ExplorationService {
                 .urgence(dto.getUrgence() == null ? Urgence.NORMAL : Urgence.valueOf(dto.getUrgence()))
                 .note(dto.getNote())
                 .status(ExplorationStatus.DEMANDEE)
+                .user(user)
                 .build();
 
         req = requestRepo.save(req);
@@ -135,6 +143,17 @@ public class ExplorationService {
                     .videoUrl(resOpt.map(r -> "http://localhost:7777"+r.getVideoUrl()).orElse(null))
                     .build();
         }).toList();
+    }
+
+
+    private AppUser getCurrentUser() {
+        String username = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
 }
